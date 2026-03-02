@@ -1,0 +1,748 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ScamSnare — Dashboard</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@400;600;700&family=JetBrains+Mono:wght@400;500&display=swap"
+        rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #08080d;
+            color: #e0e0e0;
+            font-family: 'Rajdhani', sans-serif;
+            min-height: 100vh;
+        }
+
+        .sidebar {
+            position: fixed;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            width: 260px;
+            background: linear-gradient(180deg, #0d0d14, #0a0a10);
+            border-right: 1px solid rgba(0, 255, 204, 0.08);
+            padding: 30px 0;
+            z-index: 100;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .sidebar-brand {
+            padding: 0 24px 30px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .sidebar-brand h1 {
+            font-family: 'Orbitron', monospace;
+            font-size: 20px;
+            background: linear-gradient(135deg, #00ffcc, #0099ff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .sidebar-brand span {
+            font-size: 11px;
+            color: #555;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .sidebar-nav {
+            padding: 20px 0;
+            flex: 1;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 24px;
+            color: #888;
+            text-decoration: none;
+            font-size: 15px;
+            transition: all 0.2s;
+            border-left: 3px solid transparent;
+        }
+
+        .nav-item:hover,
+        .nav-item.active {
+            color: #00ffcc;
+            background: rgba(0, 255, 204, 0.04);
+            border-left-color: #00ffcc;
+        }
+
+        .sidebar-footer {
+            padding: 20px 24px;
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .sidebar-footer a {
+            color: #555;
+            font-size: 13px;
+            text-decoration: none;
+        }
+
+        .sidebar-footer a:hover {
+            color: #ff3366;
+        }
+
+        .main {
+            margin-left: 260px;
+            padding: 30px 40px;
+        }
+
+        .header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 32px;
+        }
+
+        .header h2 {
+            font-family: 'Orbitron', monospace;
+            font-size: 22px;
+            color: #fff;
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .header-time {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 13px;
+            color: #555;
+        }
+
+        /* Buttons */
+        .btn {
+            padding: 8px 18px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-family: 'Rajdhani', sans-serif;
+            font-size: 14px;
+            font-weight: 600;
+            transition: all 0.2s;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .btn-refresh {
+            background: rgba(0, 255, 204, 0.12);
+            color: #00ffcc;
+            border: 1px solid rgba(0, 255, 204, 0.25);
+        }
+
+        .btn-refresh:hover {
+            background: rgba(0, 255, 204, 0.25);
+            box-shadow: 0 0 15px rgba(0, 255, 204, 0.15);
+        }
+
+        .btn-delete {
+            background: rgba(255, 51, 102, 0.1);
+            color: #ff3366;
+            border: 1px solid rgba(255, 51, 102, 0.2);
+            padding: 6px 14px;
+            font-size: 12px;
+        }
+
+        .btn-delete:hover {
+            background: rgba(255, 51, 102, 0.25);
+        }
+
+        .btn-delete-img {
+            position: absolute;
+            top: 4px;
+            right: 4px;
+            width: 22px;
+            height: 22px;
+            background: rgba(255, 51, 102, 0.85);
+            color: #fff;
+            border: none;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 12px;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 10;
+            line-height: 1;
+        }
+
+        /* Stats cards */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 36px;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, rgba(20, 20, 30, 0.9), rgba(15, 15, 25, 0.9));
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            border-radius: 14px;
+            padding: 24px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: var(--accent);
+            border-radius: 14px 14px 0 0;
+        }
+
+        .stat-label {
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: #666;
+            margin-bottom: 8px;
+        }
+
+        .stat-value {
+            font-family: 'Orbitron', monospace;
+            font-size: 32px;
+            font-weight: 700;
+            color: var(--accent);
+            text-shadow: 0 0 15px var(--accent-glow);
+        }
+
+        /* Sessions */
+        .sessions-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 20px;
+        }
+
+        .sessions-header h3 {
+            font-family: 'Orbitron', monospace;
+            font-size: 16px;
+            color: #aaa;
+        }
+
+        .search-input {
+            padding: 8px 16px;
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 8px;
+            color: #fff;
+            font-family: 'Rajdhani', sans-serif;
+            font-size: 14px;
+            outline: none;
+            width: 240px;
+            transition: border-color 0.3s;
+        }
+
+        .search-input:focus {
+            border-color: #00ffcc;
+        }
+
+        .session-list {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .session-card {
+            background: linear-gradient(135deg, rgba(18, 18, 28, 0.95), rgba(14, 14, 22, 0.95));
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            border-radius: 14px;
+            padding: 24px;
+            transition: all 0.3s;
+        }
+
+        .session-card:hover {
+            border-color: rgba(0, 255, 204, 0.2);
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        .session-top {
+            display: flex;
+            align-items: flex-start;
+            gap: 20px;
+            margin-bottom: 8px;
+        }
+
+        .session-thumb {
+            width: 80px;
+            height: 80px;
+            border-radius: 10px;
+            object-fit: cover;
+            border: 2px solid rgba(0, 255, 204, 0.15);
+            background: rgba(255, 255, 255, 0.05);
+            flex-shrink: 0;
+        }
+
+        .session-thumb-placeholder {
+            width: 80px;
+            height: 80px;
+            border-radius: 10px;
+            border: 2px dashed rgba(255, 255, 255, 0.1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+            color: #333;
+            flex-shrink: 0;
+        }
+
+        .session-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .session-id {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 14px;
+            color: #00ffcc;
+            margin-bottom: 6px;
+        }
+
+        .session-meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+
+        .meta-item {
+            font-size: 13px;
+            color: #777;
+        }
+
+        .meta-item strong {
+            color: #aaa;
+            font-weight: 600;
+        }
+
+        .session-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 12px;
+        }
+
+        /* Gallery */
+        .captures-gallery {
+            display: none;
+            margin-top: 16px;
+            padding-top: 16px;
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .captures-gallery.open {
+            display: block;
+        }
+
+        .gallery-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+            gap: 10px;
+        }
+
+        .gallery-item {
+            position: relative;
+        }
+
+        .gallery-item:hover .btn-delete-img {
+            display: flex;
+        }
+
+        .gallery-img {
+            width: 100%;
+            aspect-ratio: 1;
+            object-fit: cover;
+            border-radius: 8px;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            transition: all 0.2s;
+            cursor: pointer;
+        }
+
+        .gallery-img:hover {
+            border-color: #00ffcc;
+            transform: scale(1.03);
+        }
+
+        .session-badge {
+            display: inline-block;
+            padding: 3px 10px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .badge-mobile {
+            background: rgba(255, 107, 53, 0.15);
+            color: #ff6b35;
+        }
+
+        .badge-desktop {
+            background: rgba(0, 153, 255, 0.15);
+            color: #0099ff;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 60px;
+            color: #555;
+            font-size: 16px;
+        }
+
+        .loading::after {
+            content: '';
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 2px solid #333;
+            border-top-color: #00ffcc;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+            margin-left: 10px;
+            vertical-align: middle;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 80px 20px;
+            color: #555;
+        }
+
+        .empty-state .icon {
+            font-size: 48px;
+            margin-bottom: 16px;
+        }
+
+        .empty-state p {
+            font-size: 16px;
+        }
+
+        .lightbox {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.9);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            cursor: pointer;
+            backdrop-filter: blur(5px);
+        }
+
+        .lightbox.open {
+            display: flex;
+        }
+
+        .lightbox img {
+            max-width: 90vw;
+            max-height: 90vh;
+            border-radius: 12px;
+            border: 2px solid rgba(0, 255, 204, 0.2);
+        }
+
+        /* Toast notification */
+        .toast {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            padding: 14px 24px;
+            background: rgba(20, 20, 30, 0.95);
+            border: 1px solid rgba(0, 255, 204, 0.3);
+            border-radius: 10px;
+            color: #00ffcc;
+            font-size: 14px;
+            z-index: 2000;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: all 0.3s;
+            pointer-events: none;
+        }
+
+        .toast.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .toast.error {
+            border-color: rgba(255, 51, 102, 0.3);
+            color: #ff3366;
+        }
+
+        @media (max-width: 768px) {
+            .sidebar {
+                display: none;
+            }
+
+            .main {
+                margin-left: 0;
+                padding: 20px;
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="sidebar">
+        <div class="sidebar-brand">
+            <h1>🛡️ SCAMSNARE</h1>
+            <span>Admin Panel</span>
+        </div>
+        <nav class="sidebar-nav">
+            <a href="/dashboard" class="nav-item active">📊 Dashboard</a>
+            <a href="#" class="nav-item" onclick="scrollToSessions()">📸 Sessions</a>
+        </nav>
+        <div class="sidebar-footer">
+            <a href="/dashboard/logout">🚪 Logout</a>
+        </div>
+    </div>
+
+    <div class="main">
+        <div class="header">
+            <h2>📊 Command Center</h2>
+            <div class="header-right">
+                <button class="btn btn-refresh" onclick="loadSessions()">🔄 Refresh</button>
+                <span class="header-time" id="currentTime"></span>
+            </div>
+        </div>
+
+        <div class="stats-grid">
+            <div class="stat-card" style="--accent:#00ffcc; --accent-glow:rgba(0,255,204,0.3);">
+                <div class="stat-label">Total Sessions</div>
+                <div class="stat-value" id="totalSessions">0</div>
+            </div>
+            <div class="stat-card" style="--accent:#0099ff; --accent-glow:rgba(0,153,255,0.3);">
+                <div class="stat-label">Total Captures</div>
+                <div class="stat-value" id="totalCaptures">0</div>
+            </div>
+            <div class="stat-card" style="--accent:#ff6b35; --accent-glow:rgba(255,107,53,0.3);">
+                <div class="stat-label">Mobile Users</div>
+                <div class="stat-value" id="mobileCount">0</div>
+            </div>
+            <div class="stat-card" style="--accent:#cc44ff; --accent-glow:rgba(204,68,255,0.3);">
+                <div class="stat-label">High Score</div>
+                <div class="stat-value" id="highScore">0</div>
+            </div>
+        </div>
+
+        <div class="sessions-header" id="sessionsSection">
+            <h3>📸 Captured Sessions</h3>
+            <input type="text" class="search-input" placeholder="Search by IP or session..."
+                oninput="filterSessions(this.value)">
+        </div>
+
+        <div id="sessionList" class="session-list">
+            <div class="loading">Loading sessions</div>
+        </div>
+    </div>
+
+    <div class="lightbox" id="lightbox" onclick="closeLightbox()">
+        <img id="lightboxImg" src="" alt="Capture">
+    </div>
+
+    <div class="toast" id="toast"></div>
+
+    <script>
+        // ─── TIME ───
+        function updateTime() {
+            document.getElementById('currentTime').innerText = new Date().toLocaleString();
+        }
+        updateTime();
+        setInterval(updateTime, 1000);
+
+        // ─── TOAST ───
+        function showToast(msg, isError) {
+            const t = document.getElementById('toast');
+            t.innerText = msg;
+            t.className = 'toast show' + (isError ? ' error' : '');
+            setTimeout(() => { t.className = 'toast'; }, 3000);
+        }
+
+        // ─── DATA ───
+        let allSessions = [];
+
+        async function loadSessions() {
+            try {
+                const res = await fetch('/api/sessions');
+                if (res.status === 401) { window.location.href = '/dashboard/login'; return; }
+                if (!res.ok) throw new Error('HTTP ' + res.status);
+
+                const data = await res.json();
+                allSessions = data.sessions || [];
+                renderStats();
+                renderSessions(allSessions);
+            } catch (err) {
+                console.error('[ScamSnare]', err);
+                document.getElementById('sessionList').innerHTML =
+                    '<div class="empty-state"><div class="icon">⚠️</div><p>Failed to load sessions</p></div>';
+            }
+        }
+
+        function renderStats() {
+            let totalCaptures = 0, mobileCount = 0, maxScore = 0;
+            allSessions.forEach(s => {
+                totalCaptures += s.capture_count || 0;
+                const meta = s.metadata || {};
+                if (meta.user_agent && meta.user_agent.is_mobile) mobileCount++;
+                if (meta.last_score && parseInt(meta.last_score) > maxScore) maxScore = parseInt(meta.last_score);
+            });
+            document.getElementById('totalSessions').innerText = allSessions.length;
+            document.getElementById('totalCaptures').innerText = totalCaptures;
+            document.getElementById('mobileCount').innerText = mobileCount;
+            document.getElementById('highScore').innerText = maxScore;
+        }
+
+        function renderSessions(sessions) {
+            const container = document.getElementById('sessionList');
+
+            if (sessions.length === 0) {
+                container.innerHTML = '<div class="empty-state"><div class="icon">🎯</div><p>No sessions captured yet. Share the game link to start!</p></div>';
+                return;
+            }
+
+            container.innerHTML = sessions.map((s, i) => {
+                const meta = s.metadata || {};
+                const ua = meta.user_agent || {};
+                const geo = meta.geolocation || {};
+                const isMobile = ua.is_mobile;
+                const loc = geo.city ? `${geo.city}, ${geo.country}` : (geo.note || 'Unknown');
+
+                return `
+                <div class="session-card" id="session-${s.session_id}">
+                    <div class="session-top" onclick="toggleGallery('${s.session_id}')" style="cursor:pointer">
+                        ${s.thumbnail
+                        ? `<img class="session-thumb" src="${s.thumbnail}" alt="Capture">`
+                        : '<div class="session-thumb-placeholder">👤</div>'
+                    }
+                        <div class="session-info">
+                            <div class="session-id">
+                                ${s.session_id}
+                                <span class="session-badge ${isMobile ? 'badge-mobile' : 'badge-desktop'}">
+                                    ${isMobile ? '📱 Mobile' : '💻 Desktop'}
+                                </span>
+                            </div>
+                            <div class="session-meta">
+                                <div class="meta-item"><strong>IP:</strong> ${meta.ip_address || 'N/A'}</div>
+                                <div class="meta-item"><strong>Browser:</strong> ${ua.browser || 'N/A'}</div>
+                                <div class="meta-item"><strong>OS:</strong> ${ua.os || 'N/A'}</div>
+                                <div class="meta-item"><strong>Location:</strong> ${loc}</div>
+                                <div class="meta-item"><strong>Captures:</strong> ${s.capture_count}</div>
+                                <div class="meta-item"><strong>Score:</strong> ${meta.last_score || '-'}</div>
+                                <div class="meta-item"><strong>Time:</strong> ${meta.timestamp ? new Date(meta.timestamp).toLocaleString() : 'N/A'}</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="session-actions">
+                        <button class="btn btn-refresh" onclick="toggleGallery('${s.session_id}')" style="font-size:12px;padding:6px 14px">📸 ${s.capture_count} Photos</button>
+                        <button class="btn btn-delete" onclick="deleteSession('${s.session_id}')">🗑️ Delete Session</button>
+                    </div>
+                    <div class="captures-gallery" id="gallery-${s.session_id}">
+                        <div class="gallery-grid">
+                            ${(s.captures || []).map(c => {
+                        const fname = c.split('/').pop();
+                        return `
+                                <div class="gallery-item">
+                                    <button class="btn-delete-img" onclick="event.stopPropagation(); deleteCapture('${s.session_id}','${fname}',this)" title="Delete">✕</button>
+                                    <img class="gallery-img" src="${c}" alt="Capture" loading="lazy"
+                                         onclick="event.stopPropagation(); openLightbox('${c}')">
+                                </div>`;
+                    }).join('')}
+                        </div>
+                    </div>
+                </div>`;
+            }).join('');
+        }
+
+        function toggleGallery(sessionId) {
+            const gallery = document.getElementById('gallery-' + sessionId);
+            if (gallery) gallery.classList.toggle('open');
+        }
+
+        function filterSessions(query) {
+            const lower = query.toLowerCase();
+            const filtered = allSessions.filter(s => {
+                const meta = s.metadata || {};
+                return (meta.ip_address || '').toLowerCase().includes(lower) ||
+                    (s.session_id || '').toLowerCase().includes(lower);
+            });
+            renderSessions(filtered);
+        }
+
+        function scrollToSessions() {
+            document.getElementById('sessionsSection').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // ─── DELETE ───
+        async function deleteSession(sessionId) {
+            if (!confirm('Delete this session and all its captures?')) return;
+            try {
+                const res = await fetch('/api/sessions/' + sessionId, { method: 'DELETE' });
+                if (!res.ok) throw new Error('Failed');
+                showToast('Session deleted: ' + sessionId);
+                loadSessions();
+            } catch (err) {
+                showToast('Failed to delete session', true);
+            }
+        }
+
+        async function deleteCapture(sessionId, filename, btnEl) {
+            if (!confirm('Delete this photo?')) return;
+            try {
+                const res = await fetch(`/api/sessions/${sessionId}/captures/${filename}`, { method: 'DELETE' });
+                if (!res.ok) throw new Error('Failed');
+                // Remove the image element from DOM
+                const item = btnEl.closest('.gallery-item');
+                if (item) item.remove();
+                showToast('Photo deleted');
+                // Update counts
+                loadSessions();
+            } catch (err) {
+                showToast('Failed to delete photo', true);
+            }
+        }
+
+        // ─── LIGHTBOX ───
+        function openLightbox(src) {
+            document.getElementById('lightboxImg').src = src;
+            document.getElementById('lightbox').classList.add('open');
+        }
+        function closeLightbox() {
+            document.getElementById('lightbox').classList.remove('open');
+        }
+        document.addEventListener('keydown', e => { if (e.key === 'Escape') closeLightbox(); });
+
+        // ─── INIT ───
+        loadSessions();
+    </script>
+</body>
+
+</html>
